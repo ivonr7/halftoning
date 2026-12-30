@@ -1,0 +1,18 @@
+[project]
+name = "halftoning"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "ivonr7", email = "imv@sfu.ca" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "array-api-compat>=1.16.0",
+    "numpy>=2.6.0",
+    "scipy>=1.18.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
