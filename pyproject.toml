@@ -13,6 +13,13 @@ dependencies = [
     "scipy>=1.18.1",
 ]
 
+[project.optional-dependencies]
+demos = [
+    "imageio[ffmpeg]>=2.39.0",
+    "marimo>=0.26.1",
+    "scikit-image>=0.26.0",
+]
+
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
