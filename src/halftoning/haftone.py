@@ -95,7 +95,9 @@ def intensity_to_ellipse(
     y, x = xp.ogrid[:patch_size, :patch_size]
     wx = xp.cos(angle) * r
     wy = xp.sin(angle) * r
-    dist2 = ((y[..., xp.newaxis, xp.newaxis]] - c) / wy) ** 2 + ((x[..., xp.newaxis, xp.newaxis] - c) / wx) ** 2
+    dist2 = ((y[..., xp.newaxis, xp.newaxis] - c) / wy) ** 2 + (
+        (x[..., xp.newaxis, xp.newaxis] - c) / wx
+    ) ** 2
 
     if intensity.ndim == 0:
         return dist2 <= 1
@@ -103,12 +105,19 @@ def intensity_to_ellipse(
     return dist2 <= 1
 
 
-def gray2halftone(img: np.ndarray, *args, tile_side: int = 7, max_ratio:float = 0.5,anisotropic:bool = False, **kwargs):
+def gray2halftone(
+    img: np.ndarray,
+    *args,
+    tile_side: int = 7,
+    max_ratio: float = 0.5,
+    anisotropic: bool = False,
+    **kwargs,
+):
     """
-        Halftoning Workflow:
-        - greyscale image of arbitrary size
-        -tile_side: side length of patches for circles
-        - max_ratio: maximum circle radius as percentage of tile_side (0.5 means circles touch at edges) 
+    Halftoning Workflow:
+    - greyscale image of arbitrary size
+    -tile_side: side length of patches for circles
+    - max_ratio: maximum circle radius as percentage of tile_side (0.5 means circles touch at edges)
     """
 
     xp = aapi.array_namespace(img)
@@ -118,33 +127,34 @@ def gray2halftone(img: np.ndarray, *args, tile_side: int = 7, max_ratio:float = 
     img = img[:patch_h, :patch_w]
 
     # Resize image with antialiasing to get patching intensity
-    blurred = ndimage.gaussian_filter(img, sigma=(np.sqrt(tile_side), np.sqrt(tile_side)), *args, **kwargs)
-    patches = blurred[::tile_side,::tile_side]
+    blurred = ndimage.gaussian_filter(
+        img, sigma=(np.sqrt(tile_side), np.sqrt(tile_side)), *args, **kwargs
+    )
+    patches = blurred[::tile_side, ::tile_side]
     # Transform Intesity values to patches filled with dots or ellipses
     if anisotropic:
-        patch_angle = xp.atan2(ndimage.sobel(patches, axis = 1), ndimage.sobel(patches, axis = 0))
+        patch_angle = xp.atan2(
+            ndimage.sobel(patches, axis=1), ndimage.sobel(patches, axis=0)
+        )
         tiles = intensity_to_ellipse(
-            patches,patch_angle, tile_side, max_ratio
-        ).transpose(2,0,3,1)
+            patches, patch_angle, tile_side, max_ratio
+        ).transpose(2, 0, 3, 1)
     else:
         # Generate Dots
-        tiles = intensity_to_circle(
-            patches, tile_side, max_ratio
-        ).transpose(0,2,1,3)
+        tiles = intensity_to_circle(patches, tile_side, max_ratio).transpose(0, 2, 1, 3)
     return tiles.reshape(img.shape)
 
 
-def rgb2halftone(img: np.ndarray, *args,angle:float = 3,**kwargs):
+def rgb2halftone(img: np.ndarray, *args, angle: float = 3, **kwargs):
     """
-        Color Halftoning Workflow
-        works by applying gray level haltoning to each color channel and then rotating each image
-        slightly relative to each other.
+    Color Halftoning Workflow
+    works by applying gray level haltoning to each color channel and then rotating each image
+    slightly relative to each other.
     """
     return np.stack(
-            [
-                ndimage.rotate(
-                    gray2halftone(img[...,i], *args, **kwargs), a
-                    ) for i, a in zip(range(img.shape[-1]), [-angle,0, angle])
-            ], axis =-1
-        )
-
+        [
+            ndimage.rotate(gray2halftone(img[..., i], *args, **kwargs), a)
+            for i, a in zip(range(img.shape[-1]), [-angle, 0, angle])
+        ],
+        axis=-1,
+    )
