@@ -153,7 +153,9 @@ def rgb2halftone(img: np.ndarray, *args, angle: float = 3, **kwargs):
     """
     return np.stack(
         [
-            ndimage.rotate(gray2halftone(img[..., i], *args, **kwargs), a)
+            ndimage.rotate(
+                gray2halftone(img[..., i], *args, **kwargs), a, reshape=False
+            )
             for i, a in zip(range(img.shape[-1]), [-angle, 0, angle])
         ],
         axis=-1,
